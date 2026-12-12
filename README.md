@@ -49,7 +49,7 @@ kallichore/
 - **`packages/media-tools`** -> Media and file manipulation utilities implemented in Python or Go.
 - **`packages/downloader`** -> Performance-sensitive download binaries implemented in Go or Rust.
 - **`packages/transcriber-api`** -> TypeScript wrappers for transcription services and external APIs.
-- **`packages/cli-client`** -> The unified command-line entry point that ties the utilities together.
+- **`packages/cli-client`** -> The unified command-line entry point that ties the utilities together. See [CLI next steps](./packages/cli-client/docs/next-steps.md) for planned command work.
 
 Projects are intentionally minimal at this stage. The structure and documentation establish where each concern belongs; implementation will be added incrementally.
 
