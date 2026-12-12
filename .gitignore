@@ -1,0 +1,29 @@
+# Dependencies
+node_modules/
+
+# Build output
+dist/
+build/
+*.tsbuildinfo
+
+# Nx cache
+.nx/
+.nx-cache/
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+
+# Go / Rust
+bin/
+target/
+
+# Tooling and local files
+coverage/
+*.log
+.env
+.env.*
+!.env.example
+.DS_Store

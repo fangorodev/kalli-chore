@@ -1,0 +1,6 @@
+{
+  "$schema": "../../node_modules/nx/schemas/project-schema.json",
+  "name": "media-tools",
+  "projectType": "library",
+  "tags": ["lang:python", "lang:go", "type:media"]
+}
