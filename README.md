@@ -64,6 +64,17 @@ pnpm nx run-many -t build
 
 > The workspace is currently scaffolded for structure and documentation. Build targets will become meaningful as package implementations are added.
 
+### CLI
+
+Build the CLI and inspect its command structure:
+
+```bash
+pnpm nx build cli-client
+node packages/cli-client/dist/cli.js --help
+```
+
+Commands are registered through a small command registry. The initial set includes `help` and `version`, plus `media`, `download`, and `transcribe` entry points that will delegate to the corresponding packages as they are implemented.
+
 ## Contributing
 
 See [`CONTRIBUTING.md`](./CONTRIBUTING.md) for development setup and the required Conventional Commits format. Agent sessions should begin with [`AGENTS.md`](./AGENTS.md).
