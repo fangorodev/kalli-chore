@@ -15,8 +15,10 @@ export const helpCommand: Command = {
       io.out();
       io.out("Commands:");
 
+      const nameWidth = Math.max(...commands.map((candidate) => candidate.name.length)) + 2;
+
       for (const command of commands) {
-        io.out(`  ${command.name.padEnd(12)} ${command.summary}`);
+        io.out(`  ${command.name.padEnd(nameWidth)} ${command.summary}`);
       }
 
       io.out();
@@ -47,8 +49,11 @@ export const helpCommand: Command = {
       io.out();
       io.out("Commands:");
 
+      const nameWidth =
+        Math.max(...command.subcommands.map((subcommand) => subcommand.name.length)) + 2;
+
       for (const subcommand of command.subcommands) {
-        io.out(`  ${subcommand.name.padEnd(14)} ${subcommand.summary}`);
+        io.out(`  ${subcommand.name.padEnd(nameWidth)} ${subcommand.summary}`);
       }
 
       io.out();

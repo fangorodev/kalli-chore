@@ -21,8 +21,10 @@ function writeOverview(write: (message?: string) => void): void {
   write();
   write("Commands:");
 
+  const nameWidth = Math.max(...subcommands.map((subcommand) => subcommand.name.length)) + 2;
+
   for (const subcommand of subcommands) {
-    write(`  ${subcommand.name.padEnd(14)} ${subcommand.summary}`);
+    write(`  ${subcommand.name.padEnd(nameWidth)} ${subcommand.summary}`);
   }
 
   write();
