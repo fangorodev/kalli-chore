@@ -46,12 +46,12 @@ kallichore/
 
 ### Package Overview
 
-- **`packages/media-tools`** -> Media and file manipulation utilities implemented in Python or Go.
+- **`packages/media-tools`** -> Media and file manipulation utilities implemented in Python or Go. Ships the Go `image-to-pdf` converter.
 - **`packages/downloader`** -> Performance-sensitive download binaries implemented in Go or Rust.
 - **`packages/transcriber-api`** -> TypeScript wrappers for transcription services and external APIs.
 - **`packages/cli-client`** -> The unified command-line entry point that ties the utilities together. See [CLI next steps](./packages/cli-client/docs/next-steps.md) for planned command work.
 
-Projects are intentionally minimal at this stage. The structure and documentation establish where each concern belongs; implementation will be added incrementally.
+Projects grow incrementally. `media-tools` and `cli-client` are implemented and tested; the remaining packages are scaffolds that establish where each concern belongs.
 
 ## Getting Started
 
@@ -60,20 +60,25 @@ pnpm install          # Install workspace dependencies
 pnpm nx show projects # List projects known to Nx
 pnpm nx graph         # Open the interactive project graph
 pnpm nx run-many -t build
+pnpm nx run-many -t test
 ```
 
-> The workspace is currently scaffolded for structure and documentation. Build targets will become meaningful as package implementations are added.
+> Builds are wired for the implemented packages. Targets become meaningful for each package as its implementation is added.
 
 ### CLI
 
-Build the CLI and inspect its command structure:
+Build the CLI and the binary it delegates to, then inspect the command structure:
 
 ```bash
 pnpm nx build cli-client
+pnpm nx build media-tools
 node packages/cli-client/dist/cli.js --help
+node packages/cli-client/dist/cli.js media image-to-pdf -o photos.pdf page-1.png page-2.jpg
 ```
 
-Commands are registered through a small command registry. The initial set includes `help` and `version`, plus `media`, `download`, and `transcribe` entry points that will delegate to the corresponding packages as they are implemented.
+Commands are registered through a small command registry. `help` and `version` are built in, `media` delegates to `media-tools`, and `download` and `transcribe` remain entry points that will delegate to their packages as those are implemented.
+
+The CLI locates `media-tools` through `KALLICHORE_MEDIA_TOOLS_BIN`, the sibling `packages/media-tools/dist` build, or `PATH`. See the [media-tools CLI contract](./packages/media-tools/README.md#cli-contract) for options, exit codes, and output.
 
 ## Contributing
 

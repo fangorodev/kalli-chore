@@ -1,4 +1,9 @@
-export type { Command, CommandContext, CommandIO } from "./command.js";
+export type {
+  Command,
+  CommandContext,
+  CommandIO,
+  CommandSummary,
+} from "./command.js";
 export {
   createDefaultCommands,
   downloadCommand,
@@ -7,6 +12,12 @@ export {
   transcribeCommand,
   versionCommand,
 } from "./commands/index.js";
+export {
+  MEDIA_TOOLS_BIN_ENV,
+  resolveMediaToolsBinary,
+  runMediaTools,
+} from "./media-tools.js";
+export type { MediaToolsResult, RunMediaToolsOptions } from "./media-tools.js";
 export {
   CommandRegistry,
   EXIT_FAILURE,
