@@ -43,6 +43,18 @@ export const helpCommand: Command = {
       io.out(`Aliases: ${command.aliases.join(", ")}`);
     }
 
+    if (command.subcommands !== undefined && command.subcommands.length > 0) {
+      io.out();
+      io.out("Commands:");
+
+      for (const subcommand of command.subcommands) {
+        io.out(`  ${subcommand.name.padEnd(14)} ${subcommand.summary}`);
+      }
+
+      io.out();
+      io.out(`Run 'kallichore ${command.name} help <command>' for details.`);
+    }
+
     return 0;
   },
 };

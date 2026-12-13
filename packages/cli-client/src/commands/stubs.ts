@@ -25,13 +25,6 @@ function createStubCommand({
   };
 }
 
-export const mediaCommand = createStubCommand({
-  name: "media",
-  summary: "Media and file processing utilities.",
-  usage: "media <command> [options]",
-  packageName: "media-tools",
-});
-
 export const downloadCommand = createStubCommand({
   name: "download",
   summary: "Download media from external platforms.",

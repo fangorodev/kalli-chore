@@ -21,5 +21,15 @@ export interface Command {
   readonly usage: string;
   /** Alternate names that resolve to the same command. */
   readonly aliases?: readonly string[];
+  /** Subcommands shown in help output for grouping commands such as `media`. */
+  readonly subcommands?: readonly CommandSummary[];
   run(context: CommandContext): number | Promise<number>;
+}
+
+/** A command that runs inside another command, such as `media image-to-pdf`. */
+export interface CommandSummary {
+  readonly name: string;
+  readonly summary: string;
+  /** Usage line without the parent command name. */
+  readonly usage: string;
 }
