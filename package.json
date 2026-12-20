@@ -7,6 +7,7 @@
   "packageManager": "pnpm@12.21.0",
   "scripts": {
     "build": "nx run-many -t build",
+    "tests": "nx run-many -t test",
     "graph": "nx graph",
     "show-projects": "nx show projects"
   },
