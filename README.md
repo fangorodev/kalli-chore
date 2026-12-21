@@ -76,9 +76,9 @@ node packages/cli-client/dist/cli.js --help
 node packages/cli-client/dist/cli.js media image-to-pdf -o photos.pdf page-1.png page-2.jpg
 ```
 
-Commands are registered through a small command registry. `help` and `version` are built in, `media` delegates to `media-tools`, and `download` and `transcribe` remain entry points that will delegate to their packages as those are implemented.
+Commands are registered through a small command registry. `help` and `version` are built in, `media` delegates to `media-tools`, `download` delegates to `downloader`, and `transcribe` remains an entry point that will delegate to its package once available.
 
-The CLI locates `media-tools` through `KALLICHORE_MEDIA_TOOLS_BIN`, the sibling `packages/media-tools/dist` build, or `PATH`. See the [media-tools CLI contract](./packages/media-tools/README.md#cli-contract) for options, exit codes, and output.
+The CLI locates `media-tools` through `KALLICHORE_MEDIA_TOOLS_BIN`, the sibling `packages/media-tools/dist` build, or `PATH`. It locates `downloader` the same way through `KALLICHORE_DOWNLOADER_BIN`, the sibling `packages/downloader/dist` build, or `PATH`. See the [media-tools CLI contract](./packages/media-tools/README.md#cli-contract) and the [downloader CLI contract](./packages/downloader/README.md#cli-contract) for options, exit codes, and output.
 
 ## Contributing
 
