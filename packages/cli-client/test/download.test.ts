@@ -113,16 +113,116 @@ describe("kallichore download", () => {
     ]);
   });
 
-  it("forwards the exit code from downloader", () => {
-    const result = runCli(["download", "fetch", "https://www.instagram.com/reel/AbC/"], {
-      ...process.env,
-      [DOWNLOADER_BIN_ENV]: fakeDownloaderBin ?? "",
-      FAKE_STDERR: "downloader: boom\n",
-      FAKE_EXIT: "3",
-    });
+  it("forwards the exit code from downloader", async () => {
+    const dir = await workspaceDir();
+
+    const result = runCli(
+      [
+        "download",
+        "fetch",
+        "https://www.instagram.com/reel/AbC/",
+        "--output",
+        path.join(dir, "reel.mp4"),
+      ],
+      {
+        ...process.env,
+        [DOWNLOADER_BIN_ENV]: fakeDownloaderBin ?? "",
+        FAKE_STDERR: "downloader: boom\n",
+        FAKE_EXIT: "3",
+      },
+    );
 
     assert.equal(result.status, 3);
     assert.equal(result.stderr, "downloader: boom\n");
+  });
+
+  it("forwards options verbatim after validation", async () => {
+    const dir = await workspaceDir();
+    const argvFile = path.join(dir, "argv-verbatim.json");
+    const output = path.join(dir, "verbatim.wav");
+    const url = "https://www.instagram.com/reel/CxYz123AbC/";
+
+    const result = runCli(
+      [
+        "download",
+        "fetch",
+        "--audio-wav",
+        "--cookies",
+        "/tmp/cookies.txt",
+        "-o",
+        output,
+        url,
+      ],
+      {
+        ...process.env,
+        [DOWNLOADER_BIN_ENV]: fakeDownloaderBin ?? "",
+        FAKE_ARGV_FILE: argvFile,
+        FAKE_STDOUT: `Wrote ${output}\n`,
+      },
+    );
+
+    assert.equal(result.status, 0, result.stderr);
+    assert.equal(result.stdout, `Wrote ${output}\n`);
+    assert.deepEqual(JSON.parse(await readFile(argvFile, "utf8")), [
+      "fetch",
+      "--audio-wav",
+      "--cookies",
+      "/tmp/cookies.txt",
+      "-o",
+      output,
+      url,
+    ]);
+  });
+
+  it("validates fetch arguments before spawning downloader", () => {
+    const missingBinaryEnv = {
+      ...process.env,
+      [DOWNLOADER_BIN_ENV]: path.join(repoRoot, "does-not-exist"),
+    };
+    const url = "https://www.instagram.com/reel/AbC/";
+    const missingOutput = runCli(["download", "fetch", url], missingBinaryEnv);
+
+    assert.equal(missingOutput.status, 2);
+    assert.match(missingOutput.stderr, /missing required option: --output/);
+    assert.doesNotMatch(missingOutput.stderr, /Unable to run downloader/);
+
+    const missingUrl = runCli(["download", "fetch", "-o", "out.mp4"], missingBinaryEnv);
+
+    assert.equal(missingUrl.status, 2);
+    assert.match(missingUrl.stderr, /missing URL/);
+    assert.doesNotMatch(missingUrl.stderr, /Unable to run downloader/);
+
+    const multipleUrls = runCli(
+      ["download", "fetch", "-o", "out.mp4", url, url],
+      missingBinaryEnv,
+    );
+
+    assert.equal(multipleUrls.status, 2);
+    assert.match(multipleUrls.stderr, /expected a single URL, got 2/);
+
+    const unknown = runCli(
+      ["download", "fetch", "--bogus", "-o", "out.mp4", url],
+      missingBinaryEnv,
+    );
+
+    assert.equal(unknown.status, 2);
+    assert.match(unknown.stderr, /unknown option: --bogus/);
+
+    const missingValue = runCli(
+      ["download", "fetch", "-o", "out.mp4", url, "--cookies"],
+      missingBinaryEnv,
+    );
+
+    assert.equal(missingValue.status, 2);
+    assert.match(missingValue.stderr, /--cookies requires a value/);
+
+    const booleanValue = runCli(
+      ["download", "fetch", "--audio-wav=true", "-o", "out.mp4", url],
+      missingBinaryEnv,
+    );
+
+    assert.equal(booleanValue.status, 2);
+    assert.match(booleanValue.stderr, /option --audio-wav does not take a value/);
   });
 
   it("explains how to locate the binary when it cannot be started", async () => {
