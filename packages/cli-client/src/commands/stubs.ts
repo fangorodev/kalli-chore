@@ -25,13 +25,6 @@ function createStubCommand({
   };
 }
 
-export const downloadCommand = createStubCommand({
-  name: "download",
-  summary: "Download media from external platforms.",
-  usage: "download <url> [options]",
-  packageName: "downloader",
-});
-
 export const transcribeCommand = createStubCommand({
   name: "transcribe",
   summary: "Transcribe audio and video files.",
