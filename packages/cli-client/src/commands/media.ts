@@ -1,3 +1,4 @@
+import { parseArgs, UsageError, type OptionDefinition } from "../args.js";
 import type {
   Command,
   CommandContext,
@@ -13,6 +14,34 @@ const imageToPdfCommand: CommandSummary = {
 };
 
 const subcommands: readonly CommandSummary[] = [imageToPdfCommand];
+
+const imageToPdfOptions: readonly OptionDefinition[] = [
+  { name: "output", flags: ["-o", "--output"], kind: "value" },
+  {
+    name: "page-size",
+    flags: ["--page-size"],
+    kind: "value",
+    choices: ["a4", "letter", "image"],
+    caseInsensitive: true,
+  },
+  { name: "help", flags: ["-h", "--help"], kind: "flag" },
+];
+
+function validateImageToPdfArgs(args: readonly string[]): void {
+  const parsed = parseArgs(args, { options: imageToPdfOptions });
+
+  if (parsed.flags.has("help")) {
+    return;
+  }
+
+  if (!parsed.values.has("output")) {
+    throw new UsageError("missing required option: --output");
+  }
+
+  if (parsed.positionals.length === 0) {
+    throw new UsageError("missing input images");
+  }
+}
 
 function writeOverview(write: (message?: string) => void): void {
   write("Usage: kallichore media <command> [options]");
@@ -108,6 +137,18 @@ export const mediaCommand: Command = {
       context.io.err(`Unknown media command: ${name}`);
       writeOverview(context.io.err);
       return 2;
+    }
+
+    try {
+      validateImageToPdfArgs(rest);
+    } catch (error) {
+      if (error instanceof UsageError) {
+        context.io.err(`kallichore: ${error.message}`);
+        context.io.err(`Run 'kallichore media help ${subcommand.name}' for usage.`);
+        return 2;
+      }
+
+      throw error;
     }
 
     return forward(context, [subcommand.name, ...rest]);
