@@ -286,6 +286,27 @@ describe("kallichore download", () => {
 
     assert.equal(shortDetail.status, 0);
     assert.match(shortDetail.stdout, /Usage: kallichore download <command>/);
+
+    const overview = runCli(["download", "--help"]);
+
+    assert.equal(overview.status, 0);
+    assert.match(overview.stdout, /Usage: kallichore download <command>/);
+    assert.match(overview.stdout, /fetch/);
+  });
+
+  it("forwards subcommand help to downloader", () => {
+    const env = { ...process.env, [DOWNLOADER_BIN_ENV]: downloaderBin };
+    const longHelp = runCli(["download", "fetch", "--help"], env);
+
+    assert.equal(longHelp.status, 0, longHelp.stderr);
+    assert.equal(longHelp.stderr, "");
+    assert.match(longHelp.stdout, /Usage:\n\s+downloader fetch <url>/);
+    assert.match(longHelp.stdout, /Accepted URLs: instagram.com/);
+
+    const shortHelp = runCli(["download", "fetch", "-h"], env);
+
+    assert.equal(shortHelp.status, 0, shortHelp.stderr);
+    assert.equal(shortHelp.stdout, longHelp.stdout);
   });
 
   it("prints usage for missing or unknown subcommands", () => {
