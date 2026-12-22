@@ -27,17 +27,18 @@ export interface RunMediaToolsOptions {
 export function resolveMediaToolsBinary(
   env: NodeJS.ProcessEnv = process.env,
   platform: NodeJS.Platform = process.platform,
+  moduleUrl: string = import.meta.url,
 ): string {
   const executable = platform === "win32" ? "media-tools.exe" : "media-tools";
   const override = env[MEDIA_TOOLS_BIN_ENV];
 
   if (override !== undefined && override.trim() !== "") {
-    return override;
+    return override.trim();
   }
 
   // Resolves to packages/media-tools/dist from both src/ and dist/.
   const sibling = fileURLToPath(
-    new URL(`../../media-tools/dist/${executable}`, import.meta.url),
+    new URL(`../../media-tools/dist/${executable}`, moduleUrl),
   );
 
   if (existsSync(sibling)) {

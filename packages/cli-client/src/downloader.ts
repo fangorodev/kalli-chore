@@ -27,6 +27,7 @@ export interface RunDownloaderOptions {
 export function resolveDownloaderBinary(
   env: NodeJS.ProcessEnv = process.env,
   platform: NodeJS.Platform = process.platform,
+  moduleUrl: string = import.meta.url,
 ): string {
   const executable = platform === "win32" ? "downloader.exe" : "downloader";
   const override = env[DOWNLOADER_BIN_ENV];
@@ -37,7 +38,7 @@ export function resolveDownloaderBinary(
 
   // Resolves to packages/downloader/dist from both src/ and dist/.
   const sibling = fileURLToPath(
-    new URL(`../../downloader/dist/${executable}`, import.meta.url),
+    new URL(`../../downloader/dist/${executable}`, moduleUrl),
   );
 
   if (existsSync(sibling)) {
