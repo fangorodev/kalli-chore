@@ -1,4 +1,4 @@
-import { parseArgs, UsageError, type OptionDefinition } from "../args.js";
+import { hasHelpFlag, parseArgs, UsageError, type OptionDefinition } from "../args.js";
 import type {
   Command,
   CommandContext,
@@ -111,6 +111,11 @@ export const mediaCommand: Command = {
       return 2;
     }
 
+    if (name === "--help" || name === "-h") {
+      writeOverview(context.io.out);
+      return 0;
+    }
+
     if (name === "help") {
       const [requested] = rest;
 
@@ -137,6 +142,10 @@ export const mediaCommand: Command = {
       context.io.err(`Unknown media command: ${name}`);
       writeOverview(context.io.err);
       return 2;
+    }
+
+    if (hasHelpFlag(rest)) {
+      return forward(context, [subcommand.name, ...rest]);
     }
 
     try {

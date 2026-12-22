@@ -1,3 +1,18 @@
+/** True when `-h` or `--help` appears before the `--` terminator. */
+export function hasHelpFlag(argv: readonly string[]): boolean {
+  for (const token of argv) {
+    if (token === "--") {
+      return false;
+    }
+
+    if (token === "-h" || token === "--help") {
+      return true;
+    }
+  }
+
+  return false;
+}
+
 /** Raised when CLI arguments violate a command's usage contract. */
 export class UsageError extends Error {
   constructor(message: string) {

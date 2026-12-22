@@ -50,7 +50,11 @@ export class CommandRegistry {
       return EXIT_USAGE;
     }
 
-    if (rest.includes("--help") || rest.includes("-h")) {
+    // Grouped commands handle `--help` themselves so subcommand help can be
+    // forwarded to the owning binary.
+    const hasSubcommands = (command.subcommands ?? []).length > 0;
+
+    if (!hasSubcommands && (rest.includes("--help") || rest.includes("-h"))) {
       return this.#runByName("help", [command.name], io);
     }
 
