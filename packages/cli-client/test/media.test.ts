@@ -268,5 +268,25 @@ describe("kallichore media image-to-pdf", () => {
 
     assert.equal(detail.status, 0);
     assert.match(detail.stdout, /Usage: kallichore media image-to-pdf/);
+
+    const overview = runCli(["media", "--help"]);
+
+    assert.equal(overview.status, 0);
+    assert.match(overview.stdout, /Usage: kallichore media <command>/);
+    assert.match(overview.stdout, /image-to-pdf/);
+  });
+
+  it("forwards subcommand help to media-tools", () => {
+    const longHelp = runCli(["media", "image-to-pdf", "--help"]);
+
+    assert.equal(longHelp.status, 0, longHelp.stderr);
+    assert.equal(longHelp.stderr, "");
+    assert.match(longHelp.stdout, /Usage:\n\s+media-tools image-to-pdf/);
+    assert.match(longHelp.stdout, /Supported inputs: PNG, JPEG, and GIF/);
+
+    const shortHelp = runCli(["media", "image-to-pdf", "-h"]);
+
+    assert.equal(shortHelp.status, 0, shortHelp.stderr);
+    assert.equal(shortHelp.stdout, longHelp.stdout);
   });
 });

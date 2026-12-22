@@ -8,15 +8,15 @@ The `cli-client` package provides the unified `kallichore` command-line entry po
 - **`download fetch` adapter.** `kallichore download fetch ...` delegates to the `downloader` binary and forwards its stdout, stderr, and exit code, with tests against fake and sibling-built binaries.
 - **Binary discovery contract.** `media-tools` and `downloader` are located through their `KALLICHORE_*_BIN` overrides, then their sibling `packages/*/dist` builds, then `PATH`. Errors explain how to build the binary.
 - **CLI argument validation.** `media image-to-pdf` and `download fetch` validate required options, positional counts, allowed choices, and unknown options with exit code `2` before spawning their binaries. Domain validation stays in the owning binaries.
+- **Subcommand help forwarding.** `kallichore media image-to-pdf --help` and `kallichore download fetch --help` forward to the owning binary for the full option list, while `kallichore media help <command>` keeps the concise CLI view. `<parent> --help` still shows the grouped overview.
 - **Grouped command help.** Commands may advertise `subcommands`, so `kallichore help media` and `kallichore media help image-to-pdf` describe the media surface.
 - **Test target.** `pnpm nx test cli-client` builds `media-tools` and the CLI, then runs an integration test that converts real images through the binary.
 
 ## Planned work
 
 1. Implement `transcribe` as an adapter to its owning package, following the same spawn-and-forward contract used by `media` and `download`.
-2. Forward subcommand `--help` to the owning binary. The registry currently intercepts `--help` anywhere in the argument list and shows parent-command help instead.
-3. Add unit tests for binary discovery and the command registry; the current test suite is integration-focused.
-4. Add a `lint` target for TypeScript and wire all targets into CI.
-5. Package the CLI and `media-tools` together so a single install provides a working `kallichore` binary without a sibling build.
+2. Add unit tests for binary discovery and the command registry; the current test suite is integration-focused.
+3. Add a `lint` target for TypeScript and wire all targets into CI.
+4. Package the CLI and `media-tools` together so a single install provides a working `kallichore` binary without a sibling build.
 
 See the [package source](../src) for the command registry and entry point, and the [media-tools CLI contract](../../media-tools/README.md#cli-contract) for the adapter it follows.

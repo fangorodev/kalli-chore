@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 
-import { parseArgs, UsageError, type OptionDefinition } from "../src/args.js";
+import { hasHelpFlag, parseArgs, UsageError, type OptionDefinition } from "../src/args.js";
 
 const options: readonly OptionDefinition[] = [
   { name: "output", flags: ["-o", "--output"], kind: "value" },
@@ -14,6 +14,15 @@ const options: readonly OptionDefinition[] = [
   },
   { name: "audio-wav", flags: ["--audio-wav"], kind: "flag" },
 ];
+
+describe("hasHelpFlag", () => {
+  it("detects -h and --help before the -- terminator", () => {
+    assert.equal(hasHelpFlag(["--help"]), true);
+    assert.equal(hasHelpFlag(["-o", "out.pdf", "-h"]), true);
+    assert.equal(hasHelpFlag(["--", "--help"]), false);
+    assert.equal(hasHelpFlag(["-o", "out.pdf", "input.png"]), false);
+  });
+});
 
 describe("parseArgs", () => {
   it("parses value options, flags, and positionals", () => {
