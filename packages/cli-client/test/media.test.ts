@@ -192,6 +192,45 @@ describe("kallichore media image-to-pdf", () => {
     assert.match(result.stderr, /missing required option: --output/);
   });
 
+  it("requires at least one input image", async () => {
+    const dir = await workspaceDir();
+
+    const result = runCli(["media", "image-to-pdf", "-o", path.join(dir, "empty.pdf")]);
+
+    assert.equal(result.status, 2);
+    assert.match(result.stderr, /missing input images/);
+  });
+
+  it("validates arguments before spawning media-tools", async () => {
+    const dir = await workspaceDir();
+    const input = await writeFixture("precheck.png", png(2, 2, [0, 0, 0]));
+    const missingBinaryEnv = {
+      ...process.env,
+      [MEDIA_TOOLS_BIN_ENV]: path.join(repoRoot, "does-not-exist"),
+    };
+
+    const unknown = runCli(["media", "image-to-pdf", "--bogus", input], missingBinaryEnv);
+
+    assert.equal(unknown.status, 2);
+    assert.match(unknown.stderr, /unknown option: --bogus/);
+    assert.doesNotMatch(unknown.stderr, /Unable to run media-tools/);
+
+    const invalidPageSize = runCli(
+      ["media", "image-to-pdf", "--page-size", "tabloid", "-o", path.join(dir, "x.pdf"), input],
+      missingBinaryEnv,
+    );
+
+    assert.equal(invalidPageSize.status, 2);
+    assert.match(invalidPageSize.stderr, /invalid value for --page-size: tabloid/);
+    assert.doesNotMatch(invalidPageSize.stderr, /Unable to run media-tools/);
+
+    const missingOutput = runCli(["media", "image-to-pdf", input], missingBinaryEnv);
+
+    assert.equal(missingOutput.status, 2);
+    assert.match(missingOutput.stderr, /missing required option: --output/);
+    assert.doesNotMatch(missingOutput.stderr, /Unable to run media-tools/);
+  });
+
   it("fails and removes partial output for unreadable images", async () => {
     const dir = await workspaceDir();
     const input = await writeFixture("broken.png", Buffer.from("not an image"));
