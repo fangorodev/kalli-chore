@@ -11,11 +11,11 @@ The `cli-client` package provides the unified `kallichore` command-line entry po
 - **Subcommand help forwarding.** `kallichore media image-to-pdf --help` and `kallichore download fetch --help` forward to the owning binary for the full option list, while `kallichore media help <command>` keeps the concise CLI view. `<parent> --help` still shows the grouped overview.
 - **Grouped command help.** Commands may advertise `subcommands`, so `kallichore help media` and `kallichore media help image-to-pdf` describe the media surface.
 - **Test target.** `pnpm nx test cli-client` builds the Go binaries and the CLI, then runs unit tests for binary discovery and the command registry alongside integration tests that drive real binaries.
+- **Lint and CI.** TypeScript packages lint with ESLint (type-aware rules over sources and tests), Go packages check `gofmt -l` and `go vet ./...`, and GitHub Actions runs `build`, `lint`, and `test` for every push and pull request to `main`.
 
 ## Planned work
 
 1. Implement `transcribe` as an adapter to its owning package, following the same spawn-and-forward contract used by `media` and `download`.
-2. Add a `lint` target for TypeScript and wire all targets into CI.
-3. Package the CLI and `media-tools` together so a single install provides a working `kallichore` binary without a sibling build.
+2. Package the CLI and `media-tools` together so a single install provides a working `kallichore` binary without a sibling build.
 
 See the [package source](../src) for the command registry and entry point, and the [media-tools CLI contract](../../media-tools/README.md#cli-contract) for the adapter it follows.

@@ -60,6 +60,7 @@ pnpm install          # Install workspace dependencies
 pnpm nx show projects # List projects known to Nx
 pnpm nx graph         # Open the interactive project graph
 pnpm nx run-many -t build
+pnpm nx run-many -t lint
 pnpm nx run-many -t test
 ```
 
