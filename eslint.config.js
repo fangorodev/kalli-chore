@@ -11,7 +11,10 @@ module.exports = tseslint.config(
     ],
   },
   js.configs.recommended,
-  ...tseslint.configs.recommendedTypeChecked,
+  ...tseslint.configs.recommendedTypeChecked.map((config) => ({
+    ...config,
+    files: ["packages/**/*.ts"],
+  })),
   {
     files: ["packages/**/*.ts"],
     languageOptions: {
