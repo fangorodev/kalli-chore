@@ -197,7 +197,11 @@ importers:
         specifier: ^20.19.43
         version: 20.19.43
 
-  packages/transcriber-api: {}
+  packages/transcriber-api:
+    devDependencies:
+      '@types/node':
+        specifier: ^20.19.43
+        version: 20.19.43
 
 packages:
 

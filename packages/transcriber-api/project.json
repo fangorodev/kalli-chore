@@ -19,6 +19,14 @@
         "command": "eslint .",
         "cwd": "{projectRoot}"
       }
+    },
+    "test": {
+      "executor": "nx:run-commands",
+      "dependsOn": ["build", "downloader:build"],
+      "options": {
+        "command": "tsc -p tsconfig.test.json && node --test dist-test/test/*.test.js",
+        "cwd": "{projectRoot}"
+      }
     }
   }
 }

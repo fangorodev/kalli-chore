@@ -48,10 +48,10 @@ kallichore/
 
 - **`packages/media-tools`** -> Media and file manipulation utilities implemented in Python or Go. Ships the Go `image-to-pdf` converter.
 - **`packages/downloader`** -> Performance-sensitive download binaries implemented in Go or Rust.
-- **`packages/transcriber-api`** -> TypeScript wrappers for transcription services and external APIs.
+- **`packages/transcriber-api`** -> TypeScript library and CLI that transcribes Instagram reels and local media with the Go downloader, `ffmpeg`, and `whisper.cpp`. See the [transcriber-api README](./packages/transcriber-api/README.md).
 - **`packages/cli-client`** -> The unified command-line entry point that ties the utilities together. See [CLI next steps](./packages/cli-client/docs/next-steps.md) for planned command work.
 
-Projects grow incrementally. `media-tools` and `cli-client` are implemented and tested; the remaining packages are scaffolds that establish where each concern belongs.
+All four packages now have working implementations and tests; the CLI adapter for `transcribe` is the remaining planned CLI work.
 
 ## Getting Started
 
@@ -81,6 +81,8 @@ The `packages/cli-client/dist` directory is self-contained for its native tools:
 Commands are registered through a small command registry. `help` and `version` are built in, `media` delegates to `media-tools`, `download` delegates to `downloader`, and `transcribe` remains an entry point that will delegate to its package once available.
 
 The CLI locates `media-tools` through `KALLICHORE_MEDIA_TOOLS_BIN`, the bundled `dist/bin` copy, the sibling `packages/media-tools/dist` build, or `PATH`. It locates `downloader` the same way through `KALLICHORE_DOWNLOADER_BIN`, the bundled `dist/bin` copy, the sibling `packages/downloader/dist` build, or `PATH`. See the [media-tools CLI contract](./packages/media-tools/README.md#cli-contract) and the [downloader CLI contract](./packages/downloader/README.md#cli-contract) for options, exit codes, and output.
+
+The underlying transcription CLI and library live in [`packages/transcriber-api`](./packages/transcriber-api/README.md); it can be built and tested with `pnpm nx build transcriber-api` and `pnpm nx test transcriber-api`.
 
 ## Contributing
 
