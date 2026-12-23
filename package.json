@@ -8,12 +8,16 @@
   "scripts": {
     "build": "nx run-many -t build",
     "tests": "nx run-many -t test",
+    "lint":  "nx run-many -t lint",
     "graph": "nx graph",
     "show-projects": "nx show projects"
   },
   "devDependencies": {
+    "@eslint/js": "^10.0.1",
+    "eslint": "^10.17.0",
     "nx": "^24.1.1",
-    "typescript": "^5.9.3"
+    "typescript": "^5.9.3",
+    "typescript-eslint": "^8.77.0"
   },
   "engines": {
     "node": ">=20.19.0"

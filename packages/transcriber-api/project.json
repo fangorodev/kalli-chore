@@ -12,6 +12,13 @@
         "command": "tsc -p tsconfig.json",
         "cwd": "{projectRoot}"
       }
+    },
+    "lint": {
+      "executor": "nx:run-commands",
+      "options": {
+        "command": "eslint .",
+        "cwd": "{projectRoot}"
+      }
     }
   }
 }
