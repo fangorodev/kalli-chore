@@ -21,8 +21,9 @@ export interface RunDownloaderOptions {
 /**
  * Resolves the downloader executable.
  *
- * Order: `KALLICHORE_DOWNLOADER_BIN`, the sibling workspace build at
- * `packages/downloader/dist`, then `downloader` on `PATH`.
+ * Order: `KALLICHORE_DOWNLOADER_BIN`, the bundled `dist/bin` copy, the
+ * sibling workspace build at `packages/downloader/dist`, then `downloader` on
+ * `PATH`.
  */
 export function resolveDownloaderBinary(
   env: NodeJS.ProcessEnv = process.env,
@@ -34,6 +35,15 @@ export function resolveDownloaderBinary(
 
   if (override !== undefined && override.trim() !== "") {
     return override.trim();
+  }
+
+  // Resolves to packages/cli-client/dist/bin from both src/ and dist/.
+  const bundled = fileURLToPath(
+    new URL(`../dist/bin/${executable}`, moduleUrl),
+  );
+
+  if (existsSync(bundled)) {
+    return bundled;
   }
 
   // Resolves to packages/downloader/dist from both src/ and dist/.
