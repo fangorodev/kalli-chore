@@ -50,7 +50,30 @@ describe("resolveMediaToolsBinary", () => {
     );
   });
 
-  it("falls back to the sibling workspace build", async () => {
+  it("prefers the bundled binary over the sibling build and PATH", async () => {
+    const { root, moduleUrl } = await createLayout([
+      "packages/cli-client/dist/bin/media-tools",
+      "packages/media-tools/dist/media-tools",
+    ]);
+
+    assert.equal(
+      resolveMediaToolsBinary({}, "linux", moduleUrl),
+      path.join(root, "packages/cli-client/dist/bin/media-tools"),
+    );
+  });
+
+  it("uses the .exe bundled binary on win32", async () => {
+    const { root, moduleUrl } = await createLayout([
+      "packages/cli-client/dist/bin/media-tools.exe",
+    ]);
+
+    assert.equal(
+      resolveMediaToolsBinary({}, "win32", moduleUrl),
+      path.join(root, "packages/cli-client/dist/bin/media-tools.exe"),
+    );
+  });
+
+  it("falls back to the sibling workspace build when not bundled", async () => {
     const { root, moduleUrl } = await createLayout(["packages/media-tools/dist/media-tools"]);
 
     assert.equal(resolveMediaToolsBinary({}, "linux", moduleUrl), path.join(root, "packages/media-tools/dist/media-tools"));
@@ -91,7 +114,30 @@ describe("resolveDownloaderBinary", () => {
     );
   });
 
-  it("falls back to the sibling workspace build", async () => {
+  it("prefers the bundled binary over the sibling build and PATH", async () => {
+    const { root, moduleUrl } = await createLayout([
+      "packages/cli-client/dist/bin/downloader",
+      "packages/downloader/dist/downloader",
+    ]);
+
+    assert.equal(
+      resolveDownloaderBinary({}, "linux", moduleUrl),
+      path.join(root, "packages/cli-client/dist/bin/downloader"),
+    );
+  });
+
+  it("uses the .exe bundled binary on win32", async () => {
+    const { root, moduleUrl } = await createLayout([
+      "packages/cli-client/dist/bin/downloader.exe",
+    ]);
+
+    assert.equal(
+      resolveDownloaderBinary({}, "win32", moduleUrl),
+      path.join(root, "packages/cli-client/dist/bin/downloader.exe"),
+    );
+  });
+
+  it("falls back to the sibling workspace build when not bundled", async () => {
     const { root, moduleUrl } = await createLayout(["packages/downloader/dist/downloader"]);
 
     assert.equal(resolveDownloaderBinary({}, "linux", moduleUrl), path.join(root, "packages/downloader/dist/downloader"));
