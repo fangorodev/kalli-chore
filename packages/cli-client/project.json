@@ -13,6 +13,13 @@
         "cwd": "{projectRoot}"
       }
     },
+    "lint": {
+      "executor": "nx:run-commands",
+      "options": {
+        "command": "eslint .",
+        "cwd": "{projectRoot}"
+      }
+    },
     "test": {
       "executor": "nx:run-commands",
       "dependsOn": ["build", "media-tools:build", "downloader:build"],
