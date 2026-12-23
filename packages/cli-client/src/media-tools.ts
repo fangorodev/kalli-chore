@@ -21,8 +21,9 @@ export interface RunMediaToolsOptions {
 /**
  * Resolves the media-tools executable.
  *
- * Order: `KALLICHORE_MEDIA_TOOLS_BIN`, the sibling workspace build at
- * `packages/media-tools/dist`, then `media-tools` on `PATH`.
+ * Order: `KALLICHORE_MEDIA_TOOLS_BIN`, the bundled `dist/bin` copy, the
+ * sibling workspace build at `packages/media-tools/dist`, then `media-tools`
+ * on `PATH`.
  */
 export function resolveMediaToolsBinary(
   env: NodeJS.ProcessEnv = process.env,
@@ -34,6 +35,15 @@ export function resolveMediaToolsBinary(
 
   if (override !== undefined && override.trim() !== "") {
     return override.trim();
+  }
+
+  // Resolves to packages/cli-client/dist/bin from both src/ and dist/.
+  const bundled = fileURLToPath(
+    new URL(`../dist/bin/${executable}`, moduleUrl),
+  );
+
+  if (existsSync(bundled)) {
+    return bundled;
   }
 
   // Resolves to packages/media-tools/dist from both src/ and dist/.
