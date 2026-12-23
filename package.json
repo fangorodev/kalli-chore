@@ -8,6 +8,7 @@
   "scripts": {
     "build": "nx run-many -t build",
     "tests": "nx run-many -t test",
+    "lint":  "nx run-many -t lint",
     "graph": "nx graph",
     "show-projects": "nx show projects"
   },
