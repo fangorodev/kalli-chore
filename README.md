@@ -51,7 +51,7 @@ kallichore/
 - **`packages/transcriber-api`** -> TypeScript library and CLI that transcribes Instagram reels and local media with the Go downloader, `ffmpeg`, and `whisper.cpp`. See the [transcriber-api README](./packages/transcriber-api/README.md).
 - **`packages/cli-client`** -> The unified command-line entry point that ties the utilities together. See [CLI next steps](./packages/cli-client/docs/next-steps.md) for planned command work.
 
-All four packages now have working implementations and tests; the CLI adapter for `transcribe` is the remaining planned CLI work.
+All four packages have working implementations and tests, and the unified CLI exposes each of them.
 
 ## Getting Started
 
@@ -72,17 +72,16 @@ Build the CLI, which also builds and bundles the Go binaries it delegates to, th
 
 ```bash
 pnpm nx build cli-client
+pnpm nx build transcriber-api
 node packages/cli-client/dist/cli.js --help
 node packages/cli-client/dist/cli.js media image-to-pdf -o photos.pdf page-1.png page-2.jpg
 ```
 
 The `packages/cli-client/dist` directory is self-contained for its native tools: `dist/bin/` contains the host-platform `media-tools` and `downloader` binaries copied during the build, so it works without sibling package builds. Keep `package.json` next to `dist/` as in the package layout, since the CLI reads its version from it.
 
-Commands are registered through a small command registry. `help` and `version` are built in, `media` delegates to `media-tools`, `download` delegates to `downloader`, and `transcribe` remains an entry point that will delegate to its package once available.
+Commands are registered through a small command registry. `help` and `version` are built in, `media` delegates to `media-tools`, `download` delegates to `downloader`, and `transcribe` delegates to `transcriber-api`.
 
-The CLI locates `media-tools` through `KALLICHORE_MEDIA_TOOLS_BIN`, the bundled `dist/bin` copy, the sibling `packages/media-tools/dist` build, or `PATH`. It locates `downloader` the same way through `KALLICHORE_DOWNLOADER_BIN`, the bundled `dist/bin` copy, the sibling `packages/downloader/dist` build, or `PATH`. See the [media-tools CLI contract](./packages/media-tools/README.md#cli-contract) and the [downloader CLI contract](./packages/downloader/README.md#cli-contract) for options, exit codes, and output.
-
-The underlying transcription CLI and library live in [`packages/transcriber-api`](./packages/transcriber-api/README.md); it can be built and tested with `pnpm nx build transcriber-api` and `pnpm nx test transcriber-api`.
+The CLI locates `media-tools` through `KALLICHORE_MEDIA_TOOLS_BIN`, the bundled `dist/bin` copy, the sibling `packages/media-tools/dist` build, or `PATH`. It locates `downloader` the same way through `KALLICHORE_DOWNLOADER_BIN`, the bundled `dist/bin` copy, the sibling `packages/downloader/dist` build, or `PATH`. It locates `transcriber-api` through `KALLICHORE_TRANSCRIBER_BIN`, the sibling `packages/transcriber-api/dist/cli.js` build (run with Node), or `transcriber-api` on `PATH`. See the [media-tools CLI contract](./packages/media-tools/README.md#cli-contract), the [downloader CLI contract](./packages/downloader/README.md#cli-contract), and the [transcriber-api README](./packages/transcriber-api/README.md) for options, exit codes, and output.
 
 ## Contributing
 

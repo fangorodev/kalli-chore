@@ -7,6 +7,10 @@ import { pathToFileURL } from "node:url";
 
 import { DOWNLOADER_BIN_ENV, resolveDownloaderBinary } from "../src/downloader.js";
 import { MEDIA_TOOLS_BIN_ENV, resolveMediaToolsBinary } from "../src/media-tools.js";
+import {
+  TRANSCRIBER_API_BIN_ENV,
+  resolveTranscriberApiBinary,
+} from "../src/transcriber-api.js";
 
 const roots: string[] = [];
 
@@ -161,5 +165,47 @@ describe("resolveDownloaderBinary", () => {
 
     assert.equal(resolveDownloaderBinary({}, "linux", moduleUrl), "downloader");
     assert.equal(resolveDownloaderBinary({}, "win32", moduleUrl), "downloader.exe");
+  });
+});
+
+describe("resolveTranscriberApiBinary", () => {
+  it("prefers the trimmed environment override", async () => {
+    const { moduleUrl } = await createLayout([
+      "packages/transcriber-api/dist/cli.js",
+    ]);
+
+    assert.deepEqual(
+      resolveTranscriberApiBinary(
+        { [TRANSCRIBER_API_BIN_ENV]: "  /opt/transcriber-api  " },
+        "linux",
+        moduleUrl,
+      ),
+      { command: "/opt/transcriber-api", args: [] },
+    );
+  });
+
+  it("runs the sibling build with Node", async () => {
+    const { root, moduleUrl } = await createLayout([
+      "packages/transcriber-api/dist/cli.js",
+    ]);
+    const cli = path.join(root, "packages/transcriber-api/dist/cli.js");
+
+    assert.deepEqual(resolveTranscriberApiBinary({}, "linux", moduleUrl), {
+      command: process.execPath,
+      args: [cli],
+    });
+  });
+
+  it("falls back to PATH with the platform suffix", async () => {
+    const { moduleUrl } = await createLayout([]);
+
+    assert.deepEqual(resolveTranscriberApiBinary({}, "linux", moduleUrl), {
+      command: "transcriber-api",
+      args: [],
+    });
+    assert.deepEqual(resolveTranscriberApiBinary({}, "win32", moduleUrl), {
+      command: "transcriber-api.cmd",
+      args: [],
+    });
   });
 });
