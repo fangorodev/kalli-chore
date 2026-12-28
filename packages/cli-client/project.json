@@ -23,7 +23,7 @@
     },
     "test": {
       "executor": "nx:run-commands",
-      "dependsOn": ["build", "media-tools:build", "downloader:build"],
+      "dependsOn": ["build", "media-tools:build", "downloader:build", "transcriber-api:build"],
       "options": {
         "command": "tsc -p tsconfig.test.json && node --test dist-test/test/*.test.js",
         "cwd": "{projectRoot}"
